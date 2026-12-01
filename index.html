@@ -372,4 +372,43 @@
       }
 
       const statusText = document.getElementById("statusText");
-      statusText
+      statusText.textContent = "데이터를 불러오는 중입니다...";
+
+      try {
+        const url = `${GAS_URL}?email=${encodeURIComponent(email)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        let status12 = Array(12).fill(false);
+
+        if (Array.isArray(data.months)) {
+          status12 = data.months.slice(0, 12).map(Boolean);
+        } else if (Array.isArray(data.stamps)) {
+          status12 = data.stamps.slice(0, 12).map(Boolean);
+        } else if (typeof data.count === "number") {
+          for (let i = 0; i < Math.min(data.count, 12); i++) status12[i] = true;
+        } else {
+          for (let m = 1; m <= 12; m++) {
+            if (data[m] || data[String(m)] || data[`${m}월`] || data[`m${m}`]) {
+              status12[m - 1] = true;
+            }
+          }
+        }
+
+        renderPuzzle(status12);
+        statusText.textContent = `[${email}] 님의 퍼즐 현황: ${status12.filter(Boolean).length} / 12 조각 완성!`;
+
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "조회 중 오류가 발생했습니다. 이메일 주소를 다시 확인해주세요.";
+      }
+    }
+
+    document.getElementById("userInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkStatus();
+    });
+
+    renderPuzzle(Array(12).fill(false));
+  </script>
+</body>
+</html>
