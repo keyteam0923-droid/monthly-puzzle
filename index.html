@@ -335,7 +335,7 @@
 
       let svgHtml = `<svg class="puzzle-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">`;
       // 배경 원본 로고 이미지
-      svgHtml += `<image href="${IMAGE_URL}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" />`;
+svgHtml += `<image href="${IMAGE_URL}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" />`;
 
       let idx = 0;
       for (let r = 0; r < ROWS; r++) {
@@ -364,10 +364,10 @@
     }
 
     // 4. Apps Script 데이터 조회 (기존 스탬프 데이터 형식 자동 변환)
-    async function checkStatus() {
-      const query = document.getElementById("userInput").value.trim().replace(/^@/, "");
-      if (!query) {
-        alert("조회할 아이디 또는 닉네임을 입력해주세요.");
+        async function checkStatus() {
+      const email = document.getElementById("userInput").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        alert("제출하신 올바른 이메일 주소를 입력해주세요.");
         return;
       }
 
@@ -375,38 +375,9 @@
       statusText.textContent = "데이터를 불러오는 중입니다...";
 
       try {
-        // 기존 GAS 파라미터 규격(name / id / q 중 호환)으로 호출
-        const url = `${GAS_URL}?name=${encodeURIComponent(query)}&id=${encodeURIComponent(query)}&q=${encodeURIComponent(query)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-
-        // 반환 데이터 형태에 따라 12개월 boolean 배열로 변환
-        let status12 = Array(12).fill(false);
-
-        if (Array.isArray(data.months)) {
-          status12 = data.months.slice(0, 12).map(Boolean);
-        } else if (Array.isArray(data.stamps)) {
-          status12 = data.stamps.slice(0, 12).map(Boolean);
-        } else if (typeof data.count === "number") {
-          // 누적 횟수만 반환하는 경우 1번부터 순서대로 오픈
-          for (let i = 0; i < Math.min(data.count, 12); i++) status12[i] = true;
-        } else {
-          // { "1": true, "2": false ... } 또는 { "1월": true ... } 형태 대응
-          for (let m = 1; m <= 12; m++) {
-            if (data[m] || data[String(m)] || data[`${m}월`] || data[`m${m}`]) {
-              status12[m - 1] = true;
-            }
-          }
-        }
-
-        renderPuzzle(status12);
-        statusText.textContent = `[${query}] 님의 퍼즐 현황: ${status12.filter(Boolean).length} / 12 조각 완성!`;
-
-      } catch (err) {
-        console.error(err);
-        statusText.textContent = "조회 중 오류가 발생했습니다. 입력 정보를 다시 확인해주세요.";
-      }
-    }
+        // 이메일 파라미터(email)로 GAS 호출
+        const url = `${GAS_URL}?email=${encodeURIComponent(email)}`;
+        const res = await fetch(url...
 
     // 엔터키 검색 지원
     document.getElementById("userInput").addEventListener("keydown", (e) => {
