@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>KEY STREAMING TEAM - 12개월 퍼즐 인증</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #214e9a;       /* 로고 파란색 */
+      --accent: #f3a83b;        /* 로고 노란/주황색 */
+      --pink: #f4729d;          /* 로고 핑크색 */
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2430;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Pretendard', system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 28px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 20px 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #666;
+      margin: 0 0 20px;
+    }
+
+    /* 검색 영역 */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      border: 2px solid #dfe3ec;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-box button {
+      padding: 0 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      white-space: nowrap;
+    }
+
+    .search-box button:hover {
+      background: #183b78;
+    }
+
+    .search-box button:active {
+      transform: scale(0.97);
+    }
+
+    /* 진행률 표시바 */
+    .status-panel {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: #f1f4fa;
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+
+    .status-text {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #dce2ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--accent));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* 1:1 정사각형 퍼즐 보드 */
+    .puzzle-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,0.08);
+      user-select: none;
+    }
+
+    .puzzle-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 잠긴 조각 스타일 */
+    .piece-cover {
+      fill: rgba(26, 32, 44, 0.88);
+      stroke: rgba(255, 255, 255, 0.22);
+      stroke-width: 2.5;
+      transition: opacity 0.45s ease;
+    }
+
+    /* 열린 조각 테두리 (퍼즐 결만 은은하게 표시) */
+    .piece-unlocked-border {
+      fill: transparent;
+      stroke: rgba(255, 255, 255, 0.35);
+      stroke-width: 1.5;
+      pointer-events: none;
+    }
+
+    .piece-label {
+      fill: #ffffff;
+      font-size: 26px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .piece-sub {
+      fill: #cbd5e1;
+      font-size: 16px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* 완주 축하 배너 */
+    .complete-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 12px;
+      background: linear-gradient(135deg, #fff5d6, #ffe3ec);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      font-weight: 700;
+      color: #b45309;
+      font-size: 0.95rem;
+    }
+
+    /* 테스트용 미리보기 컨트롤 (실제 배포 시 display: none 처리 가능) */
+    .demo-controls {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed #ddd;
+      font-size: 0.8rem;
+      color: #888;
+    }
+    .demo-controls button {
+      margin: 4px 3px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🧩 KEY STREAMING TEAM</h1>
+    <p class="subtitle">매달 아이디 제출 인증하고 12조각 퍼즐을 완성하세요!</p>
+
+    <div class="search-box">
+      <input type="text" id="userInput" placeholder="닉네임 또는 트위터 아이디(@제외) 입력" />
+      <button id="searchBtn" onclick="checkStatus()">조회</button>
+    </div>
+
+    <div class="status-panel">
+      <div class="status-text" id="statusText">아이디를 입력하고 조회 버튼을 눌러주세요 (0 / 12)</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- 퍼즐 렌더링 영역 -->
+    <div class="puzzle-wrapper" id="puzzleBoard"></div>
+
+    <div class="complete-banner" id="completeBanner">
+      🎉 축하합니다! 12개월 퍼즐을 모두 완성하셨습니다! 🎉
+    </div>
+
+    <!-- 배포 전 화면 확인용 테스트 버튼 (운영 시 아래 div 삭제) -->
+    <div class="demo-controls">
+      <div>미리보기 테스트 (운영 시 삭제):</div>
+      <button onclick="renderPuzzle([true,true,true,true,false,false,false,false,false,false,false,false])">4조각 오픈</button>
+      <button onclick="renderPuzzle([true,true,false,true,true,true,false,true,true,false,false,false])">랜덤 7조각</button>
+      <button onclick="renderPuzzle(Array(12).fill(true))">12조각 완성</button>
+      <button onclick="renderPuzzle(Array(12).fill(false))">초기화</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. 설정 영역
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxadqFYjmTD0sso6jUgC_dlSqKhaGTe5gsRj_GqbDd1kXAMnA9lDHlthJlxcebqj_7D/exec";
+    const IMAGE_URL = "./logo.png"; // GitHub에 올린 로고 이미지 파일명
+
+    // 2. 4열 x 3행 직소 퍼즐 SVG 경로 생성 (1000x1000 좌표계 기준)
+    const COLS = 4;
+    const ROWS = 3;
+    const W = 1000 / COLS; // 250
+    const H = 1000 / ROWS; // 333.333
+
+    // 가로/세로 경계선 요철 방향 고정 (+1: 볼록, -1: 오목)
+    const hTabs = [
+      [1, -1, 1, -1], // 1행과 2행 사이
+      [-1, 1, -1, 1]  // 2행과 3행 사이
+    ];
+    const vTabs = [
+      [1, -1, 1],     // 1행 세로 경계
+      [-1, 1, -1],    // 2행 세로 경계
+      [1, -1, 1]      // 3행 세로 경계
+    ];
+
+    function getPiecePath(r, c) {
+      const x0 = c * W;
+      const y0 = r * H;
+      const x1 = (c + 1) * W;
+      const y1 = (r + 1) * H;
+      const tabSize = 26;
+
+      let d = `M ${x0} ${y0} `;
+
+      // 상단 변 (왼쪽 -> 오른쪽)
+      if (r === 0) {
+        d += `L ${x1} ${y0} `;
+      } else {
+        const dir = hTabs[r - 1][c];
+        const mx = (x0 + x1) / 2;
+        d += `L ${mx - 28} ${y0} `;
+        d += `C ${mx - 35} ${y0 + dir * tabSize}, ${mx + 35} ${y0 + dir * tabSize}, ${mx + 28} ${y0} `;
+        d += `L ${x1} ${y0} `;
+      }
+
+      // 우측 변 (위 -> 아래)
+      if (c === COLS - 1) {
+        d += `L ${x1} ${y1} `;
+      } else {
+        const dir = vTabs[r][c];
+        const my = (y0 + y1) / 2;
+        d += `L ${x1} ${my - 28} `;
+        d += `C ${x1 + dir * tabSize} ${my - 35}, ${x1 + dir * tabSize} ${my + 35}, ${x1} ${my + 28} `;
+        d += `L ${x1} ${y1} `;
+      }
+
+      // 하단 변 (오른쪽 -> 왼쪽)
+      if (r === ROWS - 1) {
+        d += `L ${x0} ${y1} `;
+      } else {
+        const dir = hTabs[r][c];
+        const mx = (x0 + x1) / 2;
+        d += `L ${mx + 28} ${y1} `;
+        d += `C ${mx + 35} ${y1 + dir * tabSize}, ${mx - 35} ${y1 + dir * tabSize}, ${mx - 28} ${y1} `;
+        d += `L ${x0} ${y1} `;
+      }
+
+      // 좌측 변 (아래 -> 위)
+      if (c === 0) {
+        d += `Z`;
+      } else {
+        const dir = vTabs[r][c - 1];
+        const my = (y0 + y1) / 2;
+        d += `L ${x0} ${my + 28} `;
+        d += `C ${x0 + dir * tabSize} ${my + 35}, ${x0 + dir * tabSize} ${my - 35}, ${x0} ${my - 28} `;
+        d += `Z`;
+      }
+
+      return d;
+    }
+
+    // 3. 퍼즐 보드 그리기 (unlockedArray: 길이 12의 boolean 배열)
+    function renderPuzzle(unlockedArray) {
+      const board = document.getElementById("puzzleBoard");
+      const unlockedCount = unlockedArray.filter(Boolean).length;
+
+      // 상단 게이지 & 문구 업데이트
+      document.getElementById("statusText").textContent =
+        `현재 ${unlockedCount} / 12 조각 완성! (${Math.round((unlockedCount / 12) * 100)}%)`;
+      document.getElementById("progressFill").style.width = `${(unlockedCount / 12) * 100}%`;
+      document.getElementById("completeBanner").style.display =
+        unlockedCount === 12 ? "block" : "none";
+
+      let svgHtml = `<svg class="puzzle-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">`;
+      // 배경 원본 로고 이미지
+      svgHtml += `<image href="${IMAGE_URL}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" />`;
+
+      let idx = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const pathData = getPiecePath(r, c);
+          const isUnlocked = Boolean(unlockedArray[idx]);
+          const monthNum = idx + 1;
+          const cx = c * W + W / 2;
+          const cy = r * H + H / 2;
+
+          if (isUnlocked) {
+            // 열린 조각: 퍼즐 테두리 선만 남김
+            svgHtml += `<path d="${pathData}" class="piece-unlocked-border" />`;
+          } else {
+            // 닫힌 조각: 어두운 덮개 + 자물쇠/월 표시
+            svgHtml += `<path d="${pathData}" class="piece-cover" />`;
+            svgHtml += `<text x="${cx}" y="${cy - 14}" class="piece-label">🔒</text>`;
+            svgHtml += `<text x="${cx}" y="${cy + 22}" class="piece-sub">${monthNum}월</text>`;
+          }
+          idx++;
+        }
+      }
+
+      svgHtml += `</svg>`;
+      board.innerHTML = svgHtml;
+    }
+
+    // 4. Apps Script 데이터 조회 (기존 스탬프 데이터 형식 자동 변환)
+    async function checkStatus() {
+      const query = document.getElementById("userInput").value.trim().replace(/^@/, "");
+      if (!query) {
+        alert("조회할 아이디 또는 닉네임을 입력해주세요.");
+        return;
+      }
+
+      const statusText = document.getElementById("statusText");
+      statusText.textContent = "데이터를 불러오는 중입니다...";
+
+      try {
+        // 기존 GAS 파라미터 규격(name / id / q 중 호환)으로 호출
+        const url = `${GAS_URL}?name=${encodeURIComponent(query)}&id=${encodeURIComponent(query)}&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        // 반환 데이터 형태에 따라 12개월 boolean 배열로 변환
+        let status12 = Array(12).fill(false);
+
+        if (Array.isArray(data.months)) {
+          status12 = data.months.slice(0, 12).map(Boolean);
+        } else if (Array.isArray(data.stamps)) {
+          status12 = data.stamps.slice(0, 12).map(Boolean);
+        } else if (typeof data.count === "number") {
+          // 누적 횟수만 반환하는 경우 1번부터 순서대로 오픈
+          for (let i = 0; i < Math.min(data.count, 12); i++) status12[i] = true;
+        } else {
+          // { "1": true, "2": false ... } 또는 { "1월": true ... } 형태 대응
+          for (let m = 1; m <= 12; m++) {
+            if (data[m] || data[String(m)] || data[`${m}월`] || data[`m${m}`]) {
+              status12[m - 1] = true;
+            }
+          }
+        }
+
+        renderPuzzle(status12);
+        statusText.textContent = `[${query}] 님의 퍼즐 현황: ${status12.filter(Boolean).length} / 12 조각 완성!`;
+
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "조회 중 오류가 발생했습니다. 입력 정보를 다시 확인해주세요.";
+      }
+    }
+
+    // 엔터키 검색 지원
+    document.getElementById("userInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkStatus();
+    });
+
+    // 초기 화면 렌더링 (0조각 상태)
+    renderPuzzle(Array(12).fill(false));
+  </script>
+</body>
+</html>
